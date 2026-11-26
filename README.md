@@ -2,7 +2,78 @@
 
 This repository provides a reproducible comparison of recovery and negative internal-angle rotation in a **capacitor-compensated eight-bus network with four grid-forming inverters**. Droop and VSM share the network, load, commands, LCL filters, inner PI controllers, current-command limiter and fault scenario. The balanced averaged model retains the circuit and controller dynamics; it does not model PWM or a DC source.
 
-Read in order: [system](#system-and-contingency) → [controls and cases](#control-models-and-cases) → [results](#main-results) → [reproduction](#execution) → [verification](#verification-and-interpretation) → [files and sources](#files-sources-and-citation).
+[Paper figures](#paper-figures-and-code) · [System](#system-and-contingency) · [Controls and cases](#control-models-and-cases) · [Main results](#main-results) · [Reproduction](#execution) · [Verification](#verification-and-interpretation) · [Files and sources](#files-sources-and-citation)
+
+## Paper figures and code
+
+| Figure group | What you can find | Source code |
+|---|---|---|
+| [Power flow around fault clearing](#power-flow-around-fault-clearing) | Three Case C comparisons of the snapshots before fault application, just before clearing, and just after clearing | [Power-flow calculation](studies/paper_figures/power_flow/power_flow_data.py) · [Drawing](studies/paper_figures/power_flow/draw_power_flow.py) |
+| [Fault duration and basin of attraction](#fault-duration-and-basin-of-attraction) | Case C trajectory overlays for different fault durations and conductances, plus the 0–200 ms sweep | [Trajectory plotting](studies/paper_figures/fault_basin/case_c_overlay/plot.py) · [Trajectory simulation](studies/paper_figures/fault_basin/case_c_overlay/simulate.jl) · [Sweep plotting](studies/paper_figures/fault_basin/case_c_short/draw.py) · [Sweep simulation](studies/paper_figures/fault_basin/case_c_short/run.jl) |
+| [Phase, voltage, and current responses](#phase-voltage-and-current-responses) | Droop and VSM phase responses, a VSM phase zoom, and VSM voltage and current responses | [Plotting](studies/paper_figures/time_responses/plot_time_responses.py) |
+
+[PNG and PDF index, data locations, and reproduction commands](studies/paper_figures/README.md). Click any preview below to open the full-size PNG.
+
+### Power flow around fault clearing
+
+**Case C · Just before fault application (1.00⁻ s) and just after clearing (1.15⁺ s)**
+
+[![Case C power flow before fault application and immediately after clearing](studies/paper_figures/power_flow/figures/power_flow_pre_vs_post.png)](studies/paper_figures/power_flow/figures/power_flow_pre_vs_post.png)
+
+[PDF](studies/paper_figures/power_flow/figures/power_flow_pre_vs_post.pdf)
+
+<details>
+<summary>Two more power-flow comparisons</summary>
+
+**Before fault application and just before clearing** · [PDF](studies/paper_figures/power_flow/figures/power_flow_pre_vs_fault.pdf)
+
+[![Case C power flow before fault application and immediately before clearing](studies/paper_figures/power_flow/figures/power_flow_pre_vs_fault.png)](studies/paper_figures/power_flow/figures/power_flow_pre_vs_fault.png)
+
+**Just before and just after clearing** · [PDF](studies/paper_figures/power_flow/figures/power_flow_fault_vs_post.pdf)
+
+[![Case C power flow immediately before and after clearing](studies/paper_figures/power_flow/figures/power_flow_fault_vs_post.png)](studies/paper_figures/power_flow/figures/power_flow_fault_vs_post.png)
+
+</details>
+
+### Fault duration and basin of attraction
+
+**Case C · 150 ms and 500 ms faults at 20 pu**. The shorter fault leads to negative rotation of the remote units, while the longer fault leads to recovery.
+
+[![Case C projected fault trajectories over the basin section for 150 ms and 500 ms faults](studies/paper_figures/fault_basin/case_c_overlay/figures/case_C_fault_duration.png)](studies/paper_figures/fault_basin/case_c_overlay/figures/case_C_fault_duration.png)
+
+[PDF](studies/paper_figures/fault_basin/case_c_overlay/figures/case_C_fault_duration.pdf)
+
+<details>
+<summary>Fault conductance comparison and 0–200 ms sweep</summary>
+
+**Fault conductance comparison at 500 ms** · [PDF](studies/paper_figures/fault_basin/case_c_overlay/figures/case_C_fault_conductance.pdf)
+
+[![Case C trajectory comparison for different fault conductances](studies/paper_figures/fault_basin/case_c_overlay/figures/case_C_fault_conductance.png)](studies/paper_figures/fault_basin/case_c_overlay/figures/case_C_fault_conductance.png)
+
+**Fault duration and conductance sweep from 0 to 200 ms** · [PDF](studies/paper_figures/fault_basin/case_c_short/figures/case_C_fault_0_to_200ms.pdf)
+
+[![Case C fault-duration and conductance sweep with projected clearing states](studies/paper_figures/fault_basin/case_c_short/figures/case_C_fault_0_to_200ms.png)](studies/paper_figures/fault_basin/case_c_short/figures/case_C_fault_0_to_200ms.png)
+
+</details>
+
+### Phase, voltage, and current responses
+
+**Case C · VSM time responses**
+
+| Internal phase | Terminal voltage | Grid-side filter current |
+|---|---|---|
+| [![VSM internal phase response](studies/paper_figures/time_responses/figures/vsm_phase_response.png)](studies/paper_figures/time_responses/figures/vsm_phase_response.png) | [![VSM terminal voltage response](studies/paper_figures/time_responses/figures/vsm_voltage_response.png)](studies/paper_figures/time_responses/figures/vsm_voltage_response.png) | [![VSM grid-side filter current response](studies/paper_figures/time_responses/figures/vsm_current_response.png)](studies/paper_figures/time_responses/figures/vsm_current_response.png) |
+| [PDF](studies/paper_figures/time_responses/figures/vsm_phase_response.pdf) | [PDF](studies/paper_figures/time_responses/figures/vsm_voltage_response.pdf) | [PDF](studies/paper_figures/time_responses/figures/vsm_current_response.pdf) |
+
+<details>
+<summary>Droop phase comparison and VSM phase zoom</summary>
+
+| Droop phase response for cases A and B | VSM phase response with an expanded vertical scale |
+|---|---|
+| [![Droop phase response for cases A and B](studies/paper_figures/time_responses/figures/droop_phase_response.png)](studies/paper_figures/time_responses/figures/droop_phase_response.png) | [![VSM phase response with an expanded vertical scale](studies/paper_figures/time_responses/figures/vsm_phase_response_zoom.png)](studies/paper_figures/time_responses/figures/vsm_phase_response_zoom.png) |
+| [PDF](studies/paper_figures/time_responses/figures/droop_phase_response.pdf) | [PDF](studies/paper_figures/time_responses/figures/vsm_phase_response_zoom.pdf) |
+
+</details>
 
 ## System and contingency
 
@@ -55,8 +126,6 @@ This equivalence is not independent physical evidence. C retains D₂=100; its u
 Canonical settings: [case table](inputs/cases.csv), [physical parameters](inputs/common.toml), [numerics/classification](inputs/study.toml), [presentation](inputs/figures.toml), [main section](inputs/fault_basin.toml), [local section](inputs/local_basin.toml).
 
 ## Main results
-
-[Supplementary paper figures](studies/paper_figures/README.md) provide the event-by-event Case C power-flow comparisons, Case C fault-duration basin overlays and the separate phase, voltage and current time responses, with plotting code and reproduction instructions.
 
 ### Time responses
 
@@ -174,6 +243,7 @@ Recovery and rotation are **finite-time, per-machine classifications**. Recovery
 | `scripts/` | Calculation, verification and plotting entry points; importing them starts no computation |
 | `results/` | Preserved case states/waveforms, roots, labels and checks; dataset records identify their settings/code |
 | `figures/paper/`, `figures/details/` | Paper candidates and repository details; [figure source catalog](figures/catalog.toml) |
+| [`studies/paper_figures/`](studies/paper_figures/) | Power-flow snapshots around clearing, fault-duration basin overlays, and individual phase, voltage, and current plots with their source code |
 | `docs/` | [Parameters](docs/PARAMETERS.md), [figure guide](docs/DETAILS.md), [execution](docs/RUNNING.md), [section definitions](docs/BASIN_VIEWS.md), [verification](docs/VALIDATION.md) |
 | `provenance/` | Original implementation/data attribution, reference fixtures and [result identities](provenance/reproduction.toml) |
 
