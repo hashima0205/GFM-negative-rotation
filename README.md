@@ -56,6 +56,8 @@ Canonical settings: [case table](inputs/cases.csv), [physical parameters](inputs
 
 ## Main results
 
+[Supplementary paper figures](studies/paper_figures/README.md) provide the event-by-event Case C power-flow comparisons, Case C fault-duration basin overlays and the separate phase, voltage and current time responses, with plotting code and reproduction instructions.
+
 ### Time responses
 
 ![Individual-machine comparison of A/B/C](figures/paper/time_response_ABC.png)
