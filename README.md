@@ -12,7 +12,7 @@ This repository provides a reproducible comparison of recovery and negative inte
 | [Fault duration and basin of attraction](#fault-duration-and-basin-of-attraction) | Case C trajectory overlays for different fault durations and conductances, plus the 0–200 ms sweep | [Trajectory plotting](studies/paper_figures/fault_basin/case_c_overlay/plot.py) · [Trajectory simulation](studies/paper_figures/fault_basin/case_c_overlay/simulate.jl) · [Sweep plotting](studies/paper_figures/fault_basin/case_c_short/draw.py) · [Sweep simulation](studies/paper_figures/fault_basin/case_c_short/run.jl) |
 | [Phase, voltage, and current responses](#phase-voltage-and-current-responses) | Droop and VSM phase responses, a VSM phase zoom, and VSM voltage and current responses | [Plotting](studies/paper_figures/time_responses/plot_time_responses.py) |
 
-[PNG and PDF index, data locations, and reproduction commands](studies/paper_figures/README.md). Click any preview below to open the full-size PNG.
+[Parameters, inputs, and reproduction commands](#reproduce-the-paper-figures) · [PNG and PDF index](studies/paper_figures/README.md). Click any preview below to open the full-size PNG.
 
 ### Power flow around fault clearing
 
@@ -74,6 +74,50 @@ This repository provides a reproducible comparison of recovery and negative inte
 | [PDF](studies/paper_figures/time_responses/figures/droop_phase_response.pdf) | [PDF](studies/paper_figures/time_responses/figures/vsm_phase_response_zoom.pdf) |
 
 </details>
+
+### Reproduce the paper figures
+
+The figure scripts use the case settings in [inputs/cases.csv](inputs/cases.csv), the line, load, filter, and inner-loop parameters in [inputs/common.toml](inputs/common.toml), and the network connections, solver tolerances, and classification rules in [inputs/study.toml](inputs/study.toml). Case A and B use Droop with active-power filter time constants of 0.02 s and 1.00 s, respectively. Case C uses VSM with H = 2.5 s, mₚ = 0.05, D₁ = 0, D₂ = 100, and ωD = 50 s⁻¹.
+
+| Figure | Case and fault conditions | Data used to draw the figure |
+|---|---|---|
+| Power flow around clearing | Case C, 20 pu fault shunt applied at Bus 4 at 1.00 s, cleared with L7 (Bus 4–5) opened at 1.15 s. The three figures compare pairs of snapshots at 1.00⁻, 1.15⁻, and 1.15⁺ s. | [`results/C/observations.csv.gz`](results/C/observations.csv.gz), including separate samples just before and just after clearing |
+| Phase, voltage, and current | Droop phase uses A/B. VSM phase, terminal voltage, and grid-side current use C. All use the 150 ms fault at 20 pu. Time is measured from simulation start. | [`results/A/observations.csv.gz`](results/A/observations.csv.gz), [`results/B/observations.csv.gz`](results/B/observations.csv.gz), and [`results/C/observations.csv.gz`](results/C/observations.csv.gz) |
+| Fault duration overlay | Case C at 20 pu. 150 ms leads to negative rotation at Bus 2/3/7. 500 ms leads to recovery. | `case_C_basin_points.csv` and the two duration traces in `case_C_basin_two_trajectories.zip` |
+| Fault conductance overlay | Case C at 500 ms. 1 pu leads to negative rotation at Bus 2/3/7. 20 pu leads to recovery. | The same background and the 500 ms traces at 1 and 20 pu in `case_C_basin_two_trajectories.zip` |
+| Short-duration sweep | Case C, 0–200 ms and 0–100 pu. The 0 ms condition opens L7 without applying a fault shunt. | `grid.csv` from `case_C_short_fault_search.zip` and the same `case_C_basin_points.csv` |
+
+The three basin-related figures share a background of 376 sampled initial states classified after 1,000 s. The sample coordinates and labels are in `case_C_basin_points.csv`. Starting from the [post-fault equilibrium](results/C/post_root.csv), the sampled section varies the internal angles and frequencies of Bus 2/3/7 and holds all other states at their equilibrium values at initialization. The overlaid fault paths start from the [pre-fault equilibrium](results/C/pre_root.csv) and are projected onto the same axes. The A/B/C basin figures in [Main results](#main-results) use the 43-point grid in [inputs/fault_basin.toml](inputs/fault_basin.toml).
+
+Run the following commands from the repository root with Python 3.11 or later. The power-flow and time-response scripts read the observations already in the repository.
+
+```bash
+study=studies/paper_figures
+python -m pip install -r requirements.txt
+python "$study/power_flow/power_flow_data.py"
+python "$study/power_flow/draw_power_flow.py"
+python "$study/time_responses/plot_time_responses.py"
+```
+
+For the basin figures, obtain the two separately distributed ZIP archives named in the table, extract them, and set `overlay_data` and `short_data` to the extracted directories. The following commands use the saved trajectories and classifications.
+
+```bash
+study=studies/paper_figures
+python -m pip install -r "$study/fault_basin/requirements.txt"
+overlay_data=/path/to/case_C_basin_two_trajectories
+short_data=/path/to/case_C_short_fault_search
+overlay="$study/fault_basin/case_c_overlay"
+output=outputs/paper_figures/fault_basin
+states="$overlay_data/case_C_basin_points.csv"
+recover="$overlay_data/trajectories/trace_duration_0.500_20.0_strict.csv"
+python "$overlay/plot.py" "$recover" "$overlay_data/trajectories/trace_duration_0.150_20.0_strict.csv" "$output/case_C_fault_duration" --states "$states"
+python "$overlay/plot.py" "$recover" "$overlay_data/trajectories/trace_conductance_0.500_1.0_strict.csv" "$output/case_C_fault_conductance" --states "$states"
+python "$study/fault_basin/case_c_short/draw.py" --grid "$short_data/grid.csv" --states "$states"
+```
+
+All redrawn figures are written under `outputs/paper_figures/` in PNG and PDF.
+
+To recompute the fault paths, use Julia 1.12.5 and `code/jobs_confirm.csv` from the trajectory archive. The plotted paths use Rodas5P with relative tolerance 10⁻¹⁰, absolute tolerance 10⁻¹², and maximum step 2.5 ms. They are classified after 1,000 s following clearing. The short-duration sweep uses the job CSVs in its archive and LSODA with relative tolerance 10⁻⁹, absolute tolerance 10⁻¹¹, and maximum step 5 ms. The `horizon_s` column in `grid.csv` records the classification time for each trial (40 or 1,000 s). [Trajectory simulation commands](studies/paper_figures/fault_basin/case_c_overlay/README.md#再現) · [Sweep simulation commands and liblsoda build](studies/paper_figures/fault_basin/case_c_short/README.md#再現)
 
 ## System and contingency
 
